@@ -1,0 +1,11 @@
+{
+  "name": "video-to-gif",
+  "version": "1.0.0",
+  "description": "브라우저 기반 영상 → GIF 변환기",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "dev": "node serve.mjs"
+  },
+  "license": "MIT"
+}
