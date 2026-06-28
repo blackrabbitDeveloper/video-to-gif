@@ -1,0 +1,67 @@
+:root {
+  --bg: #0f1115;
+  --surface: #1a1d24;
+  --surface-2: #232730;
+  --border: #2e333d;
+  --text: #e6e8ec;
+  --muted: #9aa0aa;
+  --accent: #4f8cff;
+  --err: #f87171;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, "Segoe UI", "Malgun Gothic", sans-serif;
+  line-height: 1.5;
+}
+
+.container { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+header h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+.subtitle { color: var(--muted); margin: 0 0 1.5rem; font-size: .9rem; }
+
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.dropzone:hover { border-color: var(--accent); }
+.dropzone.dragover { border-color: var(--accent); background: var(--surface); color: var(--text); }
+
+.controls {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.meta { margin: 0 0 1rem; color: var(--muted); font-size: .9rem; }
+.control-row { display: flex; align-items: center; gap: 1rem; margin: .6rem 0; }
+.control-label { width: 7rem; flex: none; color: var(--muted); font-size: .85rem; }
+.control-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+.estimate { margin: 1rem 0 1rem; color: var(--muted); font-size: .85rem; }
+
+button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: .6rem 1.4rem;
+  font-size: .95rem;
+  cursor: pointer;
+}
+button:disabled { background: var(--surface-2); color: var(--muted); cursor: not-allowed; }
+
+.progress { color: var(--muted); font-size: .9rem; min-height: 1.2em; }
+.result { margin-top: 1rem; display: flex; flex-direction: column; gap: .75rem; align-items: flex-start; }
+.result .preview { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+.result .summary { margin: 0; color: var(--muted); font-size: .9rem; }
+
+footer { margin-top: 3rem; color: var(--muted); font-size: .8rem; text-align: center; }
