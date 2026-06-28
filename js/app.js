@@ -60,12 +60,14 @@ video.addEventListener('loadedmetadata', () => {
   widthSlider.max = srcW; widthSlider.value = Math.min(480, srcW);
   metaEl.textContent = `${formatTime(duration)} · ${srcW}×${srcH}`;
   controls.hidden = false;
+  video.hidden = false;
   syncLabels();
 });
 
 video.addEventListener('error', () => {
   metaEl.textContent = '이 영상을 브라우저에서 열 수 없습니다(코덱 미지원일 수 있음).';
   controls.hidden = true;
+  video.hidden = true;
 });
 
 function syncLabels() {
@@ -158,10 +160,12 @@ async function saveResult() {
 
 startSlider.addEventListener('input', () => {
   if (Number(startSlider.value) > Number(endSlider.value)) endSlider.value = startSlider.value;
+  video.currentTime = Number(startSlider.value);
   syncLabels();
 });
 endSlider.addEventListener('input', () => {
   if (Number(endSlider.value) < Number(startSlider.value)) startSlider.value = endSlider.value;
+  video.currentTime = Number(endSlider.value);
   syncLabels();
 });
 fpsSlider.addEventListener('input', syncLabels);

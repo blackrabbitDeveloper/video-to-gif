@@ -18,7 +18,7 @@
       <input type="file" id="file-input" accept="video/*" hidden>
     </section>
 
-    <video id="video" muted playsinline preload="auto" hidden></video>
+    <video id="video" class="preview-video" muted playsinline preload="auto" controls hidden></video>
 
     <section id="controls" class="controls" hidden>
       <p id="meta" class="meta"></p>
@@ -37,7 +37,7 @@
       </div>
       <div class="control-row">
         <label class="control-label" for="width">가로 <span id="width-val">480px</span></label>
-        <input type="range" id="width" min="60" max="60" step="10" value="60">
+        <input type="range" id="width" min="60" max="60" step="1" value="60">
       </div>
 
       <p id="estimate" class="estimate"></p>
