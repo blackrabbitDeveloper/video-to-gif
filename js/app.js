@@ -9,12 +9,12 @@ const controls = document.getElementById('controls');
 const metaEl = document.getElementById('meta');
 const startSlider = document.getElementById('start');
 const endSlider = document.getElementById('end');
-const startVal = document.getElementById('start-val');
-const endVal = document.getElementById('end-val');
+const startNum = document.getElementById('start-num');
+const endNum = document.getElementById('end-num');
 const fpsSlider = document.getElementById('fps');
-const fpsVal = document.getElementById('fps-val');
+const fpsNum = document.getElementById('fps-num');
 const widthSlider = document.getElementById('width');
-const widthVal = document.getElementById('width-val');
+const widthNum = document.getElementById('width-num');
 const estimateEl = document.getElementById('estimate');
 const makeBtn = document.getElementById('make-btn');
 const progressEl = document.getElementById('progress');
@@ -29,6 +29,7 @@ let resultBlob = null;
 let resultUrl = null;
 
 const canPickLocation = () => 'showSaveFilePicker' in window;
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
 function formatBytes(bytes) {
   if (bytes < 1024) return bytes + ' B';
@@ -40,6 +41,7 @@ function loadVideo(file) {
   if (!file || !file.type.startsWith('video/')) {
     metaEl.textContent = '영상 파일이 아닙니다.';
     controls.hidden = true;
+    video.hidden = true;
     return;
   }
   baseName = file.name.replace(/\.[^.]+$/, '') || 'animation';
@@ -54,14 +56,14 @@ video.addEventListener('loadedmetadata', () => {
   duration = video.duration;
   srcW = video.videoWidth;
   srcH = video.videoHeight;
-  startSlider.max = duration; startSlider.value = 0;
-  endSlider.max = duration; endSlider.value = duration;
+  startSlider.max = duration; startNum.max = duration; startSlider.value = 0;
+  endSlider.max = duration; endNum.max = duration; endSlider.value = duration;
   fpsSlider.value = 12;
-  widthSlider.max = srcW; widthSlider.value = Math.min(480, srcW);
+  widthSlider.max = srcW; widthNum.max = srcW; widthSlider.value = Math.min(480, srcW);
   metaEl.textContent = `${formatTime(duration)} · ${srcW}×${srcH}`;
   controls.hidden = false;
   video.hidden = false;
-  syncLabels();
+  syncAll();
 });
 
 video.addEventListener('error', () => {
@@ -70,19 +72,25 @@ video.addEventListener('error', () => {
   video.hidden = true;
 });
 
-function syncLabels() {
-  let s = Number(startSlider.value);
-  let e = Number(endSlider.value);
-  startVal.textContent = formatTime(s);
-  endVal.textContent = formatTime(e);
-  fpsVal.textContent = fpsSlider.value;
+function updateEstimate() {
+  const s = Number(startSlider.value);
+  const e = Number(endSlider.value);
+  const fps = Number(fpsSlider.value);
   const { width, height } = computeDimensions(srcW, srcH, Number(widthSlider.value));
-  widthVal.textContent = `${width}px`;
   const { start, end } = clampRange(s, e, duration);
-  const frames = frameTimestamps(start, end, Number(fpsSlider.value)).length;
+  const frames = frameTimestamps(start, end, fps).length;
   estimateEl.textContent = `예상 ${frames}프레임 · ${width}×${height}`
     + (frames > 300 ? ' ⚠ 프레임이 많아 용량·시간이 큽니다' : '');
   makeBtn.disabled = !(e > s);
+}
+
+// 슬라이더 값을 숫자 입력칸에 반영하고 예상치를 갱신
+function syncAll() {
+  startNum.value = Number(startSlider.value).toFixed(1);
+  endNum.value = Number(endSlider.value).toFixed(1);
+  fpsNum.value = Number(fpsSlider.value);
+  widthNum.value = Number(widthSlider.value);
+  updateEstimate();
 }
 
 async function handleMake() {
@@ -158,18 +166,46 @@ async function saveResult() {
   }
 }
 
+// 슬라이더: 드래그 중 실시간 반영(미리보기 seek 포함)
 startSlider.addEventListener('input', () => {
   if (Number(startSlider.value) > Number(endSlider.value)) endSlider.value = startSlider.value;
   video.currentTime = Number(startSlider.value);
-  syncLabels();
+  syncAll();
 });
 endSlider.addEventListener('input', () => {
   if (Number(endSlider.value) < Number(startSlider.value)) startSlider.value = endSlider.value;
   video.currentTime = Number(endSlider.value);
-  syncLabels();
+  syncAll();
 });
-fpsSlider.addEventListener('input', syncLabels);
-widthSlider.addEventListener('input', syncLabels);
+fpsSlider.addEventListener('input', syncAll);
+widthSlider.addEventListener('input', syncAll);
+
+// 숫자 입력: Enter/포커스 아웃 시 반영(클램프 후 슬라이더 동기화)
+startNum.addEventListener('change', () => {
+  const v = clamp(Number(startNum.value) || 0, 0, duration);
+  startSlider.value = v;
+  if (v > Number(endSlider.value)) endSlider.value = v;
+  video.currentTime = v;
+  syncAll();
+});
+endNum.addEventListener('change', () => {
+  const v = clamp(Number(endNum.value) || 0, 0, duration);
+  endSlider.value = v;
+  if (v < Number(startSlider.value)) startSlider.value = v;
+  video.currentTime = v;
+  syncAll();
+});
+fpsNum.addEventListener('change', () => {
+  const v = clamp(Math.round(Number(fpsNum.value) || 12), 1, 24);
+  fpsSlider.value = v;
+  syncAll();
+});
+widthNum.addEventListener('change', () => {
+  const v = clamp(Math.round(Number(widthNum.value) || 0), 60, srcW || 60);
+  widthSlider.value = v;
+  syncAll();
+});
+
 makeBtn.addEventListener('click', handleMake);
 
 dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
