@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeDimensions, frameTimestamps } from '../js/gif-maker.js';
+import { computeDimensions, frameTimestamps, clampRange } from '../js/gif-maker.js';
 
 test('computeDimensions: 비율 유지하며 가로에 맞춰 축소', () => {
   assert.deepEqual(computeDimensions(1920, 1080, 480), { width: 480, height: 270 });
@@ -24,4 +24,13 @@ test('frameTimestamps: 구간 길이 0이면 한 프레임', () => {
 
 test('frameTimestamps: 중간 구간', () => {
   assert.deepEqual(frameTimestamps(2, 3, 4), [2, 2.25, 2.5, 2.75, 3]);
+});
+
+test('clampRange: 범위를 [0, duration]으로 보정', () => {
+  assert.deepEqual(clampRange(-1, 5, 10), { start: 0, end: 5 });
+  assert.deepEqual(clampRange(2, 20, 10), { start: 2, end: 10 });
+});
+
+test('clampRange: start>=end면 전체 구간으로 리셋', () => {
+  assert.deepEqual(clampRange(8, 3, 10), { start: 0, end: 10 });
 });

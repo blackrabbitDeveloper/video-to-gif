@@ -13,3 +13,10 @@ export function frameTimestamps(start, end, fps) {
   }
   return ts;
 }
+
+export function clampRange(start, end, duration) {
+  let s = Math.min(Math.max(start, 0), duration);
+  let e = Math.min(Math.max(end, 0), duration);
+  if (s >= e) { s = 0; e = duration; }
+  return { start: s, end: e };
+}
