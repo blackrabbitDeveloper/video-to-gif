@@ -20,3 +20,9 @@ export function clampRange(start, end, duration) {
   if (s >= e) { s = 0; e = duration; }
   return { start: s, end: e };
 }
+
+export function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = (sec - m * 60).toFixed(1);
+  return `${m}:${s.padStart(4, '0')}`;
+}
